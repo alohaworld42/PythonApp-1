@@ -1,21 +1,12 @@
 {% extends 'layout.html' %}
 {% block title %}Register{% endblock %}
 {% block content %}
-<h2>Register</h2>
+<h2>Register local demo account</h2>
 <form method="POST" action="{{ url_for('auth.register') }}">
-    {{ form.hidden_tag() }}
-    <div class="form-group">
-        {{ form.email.label(class="form-control-label") }}
-        {{ form.email(class="form-control") }}
-    </div>
-    <div class="form-group">
-        {{ form.password.label(class="form-control-label") }}
-        {{ form.password(class="form-control") }}
-    </div>
-    <div class="form-group">
-        {{ form.confirm_password.label(class="form-control-label") }}
-        {{ form.confirm_password(class="form-control") }}
-    </div>
-    {{ form.submit(class="btn btn-primary") }}
+{{ form.hidden_tag() }}
+{% for field in [form.username,form.email,form.password,form.confirm_password] %}
+{{ field.label }} {{ field() }}{% for error in field.errors %}<p role="alert">{{ error }}</p>{% endfor %}
+{% endfor %}
+{{ form.submit() }}
 </form>
 {% endblock %}

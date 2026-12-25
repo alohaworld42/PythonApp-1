@@ -1,4 +1,1 @@
-from flask import Blueprint
-
-auth = Blueprint('auth', __name__)
-data_integration = Blueprint('data_integration', __name__)
+"""Route package; blueprints are defined in their concrete modules."""

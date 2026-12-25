@@ -1,0 +1,6 @@
+{% extends 'layout.html' %}
+{% block title %}Dashboard{% endblock %}
+{% block content %}<h2>Your local product list</h2>
+{% for p in products %}<article><h3>{{ p.title }}</h3><p>{{ p.description or '' }}</p><small>{{ p.provider }}</small></article>
+{% else %}<p>No products imported.</p>{% endfor %}
+{% endblock %}
