@@ -7,7 +7,8 @@ from dotenv import load_dotenv
 app = Flask(__name__)
 load_dotenv()
 
-DATABASE = os.getenv('DATABASE_URL', 'sqlite:///url_metadata.db')
+# sqlite3 expects a file path, not a SQLAlchemy URL.
+DATABASE = os.getenv('DATABASE_URL', 'sqlite:///url_metadata.db').removeprefix('sqlite:///')
 
 def connect_db():
     try:
@@ -60,4 +61,4 @@ def login():
         return jsonify({"error": "Invalid username or password"}), 401
 
 if __name__ == '__main__':
-    app.run(debug=True)
+    app.run(debug=os.getenv('FLASK_DEBUG') == '1')
