@@ -1,6 +1,35 @@
 {% extends 'layout.html' %}
 {% block title %}Dashboard{% endblock %}
-{% block content %}<h2>Your local product list</h2>
-{% for p in products %}<article><h3>{{ p.title }}</h3><p>{{ p.description or '' }}</p><small>{{ p.provider }}</small></article>
-{% else %}<p>No products imported.</p>{% endfor %}
+{% block content %}
+<section aria-labelledby="product-heading">
+  <h2 id="product-heading">Your local product list</h2>
+  <form method="get" action="{{ url_for('data_integration.dashboard') }}" class="catalog-filter" role="search">
+    <div><label for="catalog-query">Search products</label>
+      <input id="catalog-query" name="q" type="search" value="{{ search }}" maxlength="120" placeholder="Title or description">
+    </div>
+    <div><label for="catalog-provider">Provider</label>
+      <select id="catalog-provider" name="provider">
+        <option value="">All providers</option>
+        {% for item in providers %}<option value="{{ item }}"{% if provider == item %} selected{% endif %}>{{ item }}</option>{% endfor %}
+      </select>
+    </div>
+    <button type="submit">Apply filters</button>
+    {% if search or provider %}<a href="{{ url_for('data_integration.dashboard') }}">Clear filters</a>{% endif %}
+  </form>
+  <p role="status">{{ total }} matching products · Page {{ page }} of {{ pages }}</p>
+  <div class="catalog-items">
+  {% for p in products %}<article><h3>{{ p.title }}</h3><p>{{ p.description or '' }}</p><small>{{ p.provider }}</small></article>
+  {% else %}
+    {% if search or provider %}<p>No products match these filters.</p>
+    {% else %}<p>No products imported.</p>{% endif %}
+  {% endfor %}
+  </div>
+  {% if pages > 1 %}
+  <nav class="catalog-pagination" aria-label="Product pages">
+    {% if page > 1 %}<a href="{{ url_for('data_integration.dashboard', q=search, provider=provider, page=page-1) }}">Previous page</a>{% endif %}
+    <span>Page {{ page }} of {{ pages }}</span>
+    {% if page < pages %}<a href="{{ url_for('data_integration.dashboard', q=search, provider=provider, page=page+1) }}">Next page</a>{% endif %}
+  </nav>
+  {% endif %}
+</section>
 {% endblock %}

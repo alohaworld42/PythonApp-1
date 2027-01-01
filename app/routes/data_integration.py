@@ -1,4 +1,4 @@
-from flask import Blueprint, render_template, jsonify, current_app
+from flask import Blueprint, render_template, jsonify, current_app, request
 from flask_login import login_required, current_user
 from app.models import Product
 from app import db
@@ -40,8 +40,30 @@ def normalize(provider, payload):
 @data_integration.route('/dashboard')
 @login_required
 def dashboard():
-    products=Product.query.filter_by(owner_id=current_user.id).order_by(Product.title).all()
-    return render_template('dashboard.html', products=products)
+    # Read-only local filtering always starts from the authenticated owner's
+    # product scope. Do not fetch merchant/provider data for browsing.
+    search = request.args.get('q', '').strip()[:120]
+    provider = request.args.get('provider', '')
+    if provider not in PROVIDERS:
+        provider = ''
+    query = Product.query.filter_by(owner_id=current_user.id)
+    if provider:
+        query = query.filter_by(provider=provider)
+    if search:
+        # Keep percent and underscore literal: these are ordinary search text.
+        query = query.filter(
+            Product.title.icontains(search, autoescape=True) |
+            Product.description.icontains(search, autoescape=True)
+        )
+    page_size = 24
+    total = query.count()
+    pages = max(1, (total + page_size - 1) // page_size)
+    # Clamp before computing the database offset; malformed/huge page
+    # parameters cannot create an invalid offset or an arbitrary long query.
+    page = max(1, min(pages, request.args.get('page', default=1, type=int)))
+    products = query.order_by(Product.title, Product.id).offset((page - 1) * page_size).limit(page_size).all()
+    return render_template('dashboard.html', products=products, search=search, provider=provider,
+                           providers=PROVIDERS.keys(), page=page, pages=pages, total=total)
 
 @data_integration.route('/fetch_<provider>', methods=['POST'])
 @login_required

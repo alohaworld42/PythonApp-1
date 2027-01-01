@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{% block title %}Legacy demo{% endblock %}</title>
-<style>body{font-family:system-ui;max-width:760px;margin:2rem auto;padding:0 1rem;color:#17233b}nav{display:flex;align-items:center;gap:1rem;flex-wrap:wrap}form{margin:.75rem 0}label{display:block}input{display:block;max-width:100%;padding:.4rem}button{padding:.5rem}nav form{display:inline}article{border:1px solid #ccc;padding:1rem;margin:1rem 0}.notice{background:#fff4d8;padding:.7rem}</style></head>
+<style>body{font-family:system-ui;max-width:760px;margin:2rem auto;padding:0 1rem;color:#17233b}nav{display:flex;align-items:center;gap:1rem;flex-wrap:wrap}form{margin:.75rem 0}label{display:block}input{display:block;max-width:100%;padding:.4rem}button{padding:.5rem}nav form{display:inline}article{border:1px solid #ccc;padding:1rem;margin:1rem 0}.notice{background:#fff4d8;padding:.7rem}.catalog-filter{display:flex;align-items:end;gap:.75rem;flex-wrap:wrap}.catalog-filter input,.catalog-filter select{box-sizing:border-box;min-height:2.5rem;max-width:100%;padding:.4rem}.catalog-filter button{min-height:2.5rem}.catalog-filter>div{min-width:0}.catalog-items article{overflow-wrap:anywhere}.catalog-pagination{margin:1rem 0}.catalog-pagination a{padding:.5rem;border:1px solid #ccc;border-radius:.25rem}</style></head>
 <body><p class="notice">Legacy BuyRoll demo · isolated local storage · live imports disabled by default</p><nav>
 <a href="{{ url_for('main.home') }}">Home</a>
 {% if current_user.is_authenticated %}
